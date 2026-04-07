@@ -1,0 +1,82 @@
+# Entorno virtual
+venv/
+env/
+ENV/
+.venv
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribución / empaquetado
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Logging, bases de datos, etc.
+*.log
+*.pot
+*.mo
+*.pot
+*.sqlite
+*.db
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Streamlit
+.streamlit/
+*.streamlit.run
+.streamlitrc
+
+# Modelos (si son grandes)
+models/*.h5
+models/*.pkl
+models/*.joblib
+models/*.pt
+
+# Archivos temporales
+temp/
+tmp/
+*.tmp
+
+# Cache de datos
+.cache/
+*.cache
+
+# Archivos del sistema
+.thumbnails/
+Thumbs.db
+
+# Ambiente
+.env
+.env.local
+.env.*.local
