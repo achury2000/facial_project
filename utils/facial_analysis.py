@@ -200,10 +200,10 @@ class FacialAnalyzer:
         cv2.line(frame, (x, y + corner_radius), (x, y + h - corner_radius), color_border, thickness)
         cv2.line(frame, (x + w, y + corner_radius), (x + w, y + h - corner_radius), color_border, thickness)
         
-        # ========== PANEL DE INFORMACIÓN - ESTILO MODERNO ==========
-        # Crear panel semi-transparente a la izquierda o arriba
-        panel_width = 280
-        panel_height = 120
+        # ========== PANEL DE INFORMACIÓN - ESTILO MODERNO COMPACTO ==========
+        # Crear panel semi-transparente más pequeño
+        panel_width = 240
+        panel_height = 95
         panel_x = max(0, x - panel_width - 20)
         panel_y = max(0, y - 10)
         
@@ -234,14 +234,14 @@ class FacialAnalyzer:
         # Blend el overlay
         cv2.addWeighted(overlay, 0.7, frame, 0.3, 0, frame)
         
-        # ========== TEXTO DE ANÁLISIS - ESTILO COLORIDO ==========
+        # ========== TEXTO DE ANÁLISIS - COMPACTO ==========
         font = cv2.FONT_HERSHEY_DUPLEX
-        font_scale = 0.9
-        thickness = 2
-        line_height = 30
+        font_scale = 0.75
+        thickness = 1
+        line_height = 26
         
-        text_y = panel_y + 25
-        line_num = 0
+        text_x = panel_x + 12
+        text_y = panel_y + 20
         
         # Emoción
         if show_emotion and 'dominant_emotion' in analysis_result:
@@ -250,12 +250,9 @@ class FacialAnalyzer:
                 analysis_result['dominant_emotion']
             )
             emotion_color = self.get_emotion_color(analysis_result['dominant_emotion'])
-            
-            # Texto sin emojis (cv2 no soporta bien emojis Unicode)
             text = f"EMOTION: {emotion.upper()}"
-            cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
-                       font, font_scale, emotion_color, thickness, cv2.LINE_AA)
-            line_num += 1
+            cv2.putText(frame, text, (text_x, text_y), font, font_scale, emotion_color, thickness, cv2.LINE_AA)
+            text_y += line_height
         
         # Género
         if show_gender and 'gender' in analysis_result:
@@ -289,9 +286,8 @@ class FacialAnalyzer:
                     gender_color = (200, 200, 200)  # Gris
                 
                 text = f"GENERO: {gender_text}"
-                cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
-                           font, font_scale, gender_color, thickness, cv2.LINE_AA)
-                line_num += 1
+                cv2.putText(frame, text, (text_x, text_y), font, font_scale, gender_color, thickness, cv2.LINE_AA)
+                text_y += line_height
             except Exception as e:
                 pass
         
@@ -312,8 +308,7 @@ class FacialAnalyzer:
                     age_color = (255, 100, 100)  # Rojo
                 
                 text = f"EDAD: ~{age_val}"
-                cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
-                           font, font_scale, age_color, thickness, cv2.LINE_AA)
+                cv2.putText(frame, text, (text_x, text_y), font, font_scale, age_color, thickness, cv2.LINE_AA)
             except:
                 pass
         
