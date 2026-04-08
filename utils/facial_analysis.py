@@ -251,8 +251,8 @@ class FacialAnalyzer:
             )
             emotion_color = self.get_emotion_color(analysis_result['dominant_emotion'])
             
-            # Icono + Texto
-            text = f"😊 {emotion.upper()}"
+            # Texto sin emojis (cv2 no soporta bien emojis Unicode)
+            text = f"EMOTION: {emotion.upper()}"
             cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
                        font, font_scale, emotion_color, thickness, cv2.LINE_AA)
             line_num += 1
@@ -288,7 +288,7 @@ class FacialAnalyzer:
                     gender_text = "NO DEFINIDO"
                     gender_color = (200, 200, 200)  # Gris
                 
-                text = f"👤 {gender_text}"
+                text = f"GENERO: {gender_text}"
                 cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
                            font, font_scale, gender_color, thickness, cv2.LINE_AA)
                 line_num += 1
@@ -311,7 +311,7 @@ class FacialAnalyzer:
                 else:
                     age_color = (255, 100, 100)  # Rojo
                 
-                text = f"🎂 EDAD: ~{age_val}"
+                text = f"EDAD: ~{age_val}"
                 cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
                            font, font_scale, age_color, thickness, cv2.LINE_AA)
             except:
