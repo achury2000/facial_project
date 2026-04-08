@@ -338,6 +338,7 @@ class FacialAnalyzer:
     def apply_filter(self, frame: np.ndarray, filter_name: str) -> np.ndarray:
         """
         Aplica filtros PNG con posicionamiento preciso usando landmarks faciales.
+        Fallback: dibuja gafas si no existe PNG.
         
         Args:
             frame: Frame de entrada
@@ -354,12 +355,18 @@ class FacialAnalyzer:
         filter_path = filter_dir / f'{filter_name}.png'
         
         if not filter_path.exists():
+            # FALLBACK: Si es gafas y no existe el PNG, dibuja gafas
+            if filter_name == 'gafas':
+                return self._draw_glasses_fallback(frame)
             return frame
         
         try:
             # Cargar imagen del filtro
             filter_img = cv2.imread(str(filter_path), cv2.IMREAD_UNCHANGED)
             if filter_img is None:
+                # Si hay error leyendo el PNG, usar fallback para gafas
+                if filter_name == 'gafas':
+                    return self._draw_glasses_fallback(frame)
                 return frame
             
             # Intentar usar MediaPipe para landmarks precisos
@@ -369,7 +376,89 @@ class FacialAnalyzer:
                 return self._apply_filter_enhanced(frame, filter_img, filter_name)
         
         except Exception as e:
+            if filter_name == 'gafas':
+                return self._draw_glasses_fallback(frame)
             pass
+        
+        return frame
+    
+    def _draw_glasses_fallback(self, frame: np.ndarray) -> np.ndarray:
+        """
+        Dibuja gafas de sol cuando no existe el archivo PNG.
+        Se usa como fallback para el filtro de gafas.
+        """
+        faces = self.detect_faces(frame)
+        
+        for (x, y, w, h) in faces:
+            try:
+                # Calcular posiciones basadas en el rostro
+                center_x = x + w // 2
+                eye_y = y + int(h * 0.32)  # Altura de los ojos
+                
+                # Tamaño de las gafas
+                eye_radius = int(w * 0.18)
+                bridge_width = int(w * 0.1)
+                
+                # Colores
+                lens_color = (40, 40, 60)  # Oscuro
+                frame_color = (0, 0, 0)    # Negro
+                thickness = 3
+                
+                # Marco izquierdo - rectángulo
+                left_eye_x = center_x - bridge_width - (eye_radius * 2)
+                cv2.rectangle(frame, 
+                            (left_eye_x - eye_radius, eye_y - eye_radius),
+                            (left_eye_x + eye_radius, eye_y + eye_radius),
+                            frame_color, thickness)
+                
+                # Lente izquierda - relleno oscuro
+                cv2.ellipse(frame,
+                          (left_eye_x, eye_y),
+                          (int(eye_radius * 0.8), int(eye_radius * 0.75)),
+                          0, 0, 360, lens_color, -1)
+                
+                # Marco derecho
+                right_eye_x = center_x + bridge_width + (eye_radius * 2)
+                cv2.rectangle(frame,
+                            (right_eye_x - eye_radius, eye_y - eye_radius),
+                            (right_eye_x + eye_radius, eye_y + eye_radius),
+                            frame_color, thickness)
+                
+                # Lente derecha
+                cv2.ellipse(frame,
+                          (right_eye_x, eye_y),
+                          (int(eye_radius * 0.8), int(eye_radius * 0.75)),
+                          0, 0, 360, lens_color, -1)
+                
+                # Puente - línea conectando ambas gafas
+                cv2.line(frame,
+                        (left_eye_x + eye_radius, eye_y),
+                        (right_eye_x - eye_radius, eye_y),
+                        frame_color, thickness)
+                
+                # Patillas izquierda
+                cv2.line(frame,
+                        (left_eye_x - eye_radius, eye_y),
+                        (left_eye_x - eye_radius - int(w * 0.15), eye_y + int(h * 0.1)),
+                        frame_color, thickness)
+                
+                # Patillas derecha
+                cv2.line(frame,
+                        (right_eye_x + eye_radius, eye_y),
+                        (right_eye_x + eye_radius + int(w * 0.15), eye_y + int(h * 0.1)),
+                        frame_color, thickness)
+                
+                # Brillo en las lentes
+                cv2.circle(frame,
+                         (left_eye_x - int(eye_radius * 0.3), eye_y - int(eye_radius * 0.3)),
+                         int(eye_radius * 0.2), (150, 150, 150), -1)
+                
+                cv2.circle(frame,
+                         (right_eye_x - int(eye_radius * 0.3), eye_y - int(eye_radius * 0.3)),
+                         int(eye_radius * 0.2), (150, 150, 150), -1)
+            
+            except Exception as e:
+                pass
         
         return frame
     
