@@ -19,6 +19,12 @@ logging.getLogger('deepface').setLevel(logging.ERROR)
 from deepface import DeepFace
 import streamlit as st
 
+try:
+    import mediapipe as mp
+    HAS_MEDIAPIPE = True
+except ImportError:
+    HAS_MEDIAPIPE = False
+
 
 class FacialAnalyzer:
     """
@@ -311,7 +317,7 @@ class FacialAnalyzer:
     
     def apply_filter(self, frame: np.ndarray, filter_name: str) -> np.ndarray:
         """
-        Aplica filtros PNG ajustados precisamente a la cara basándose en landmarks.
+        Aplica filtros PNG con posicionamiento preciso usando landmarks faciales.
         
         Args:
             frame: Frame de entrada
@@ -327,131 +333,203 @@ class FacialAnalyzer:
         filter_dir = Path(__file__).parent.parent / 'filtros'
         filter_path = filter_dir / f'{filter_name}.png'
         
-        # Si no existe la imagen del filtro, retornar frame sin cambios
         if not filter_path.exists():
             return frame
         
         try:
-            # Cargar la imagen del filtro con canal alpha
+            # Cargar imagen del filtro
             filter_img = cv2.imread(str(filter_path), cv2.IMREAD_UNCHANGED)
-            
             if filter_img is None:
                 return frame
             
-            # Detectar rostros
-            faces = self.detect_faces(frame)
-            
-            for (x, y, w, h) in faces:
-                try:
-                    # Calcular puntos de referencia basados en proporciones faciales
-                    center_x = x + w // 2
-                    center_y = y + h // 2
-                    
-                    # Landmarks estimados
-                    left_eye = (x + w // 4, y + h // 3)
-                    right_eye = (x + 3 * w // 4, y + h // 3)
-                    nose = (center_x, center_y)
-                    forehead = (center_x, y - h // 4)
-                    chin = (center_x, y + h + h // 6)
-                    
-                    # Calcular tamaño del filtro según el tipo
-                    if filter_name == 'gafas':
-                        # Gafas sobre los ojos - más ancho
-                        filter_width = int(w * 1.2)
-                        filter_height = int(h * 0.5)
-                        filter_scale = (filter_width, filter_height)
-                        # Posicionar sobre los ojos
-                        pos_x = center_x - filter_width // 2
-                        pos_y = y + h // 6
-                    
-                    elif filter_name == 'bigote':
-                        # Bigote sobre la nariz/boca
-                        filter_width = int(w * 0.8)
-                        filter_height = int(h * 0.4)
-                        filter_scale = (filter_width, filter_height)
-                        pos_x = center_x - filter_width // 2
-                        pos_y = center_y - filter_height // 3
-                    
-                    elif filter_name == 'corona':
-                        # Corona en la frente, más arriba
-                        filter_width = int(w * 1.3)
-                        filter_height = int(h * 0.6)
-                        filter_scale = (filter_width, filter_height)
-                        pos_x = center_x - filter_width // 2
-                        pos_y = y - h // 3
-                    
-                    elif filter_name == 'perro':
-                        # Orejas y cara de perro - cubrir toda la cara
-                        filter_width = int(w * 1.4)
-                        filter_height = int(h * 1.4)
-                        filter_scale = (filter_width, filter_height)
-                        pos_x = center_x - filter_width // 2
-                        pos_y = center_y - filter_height // 2 - h // 8
-                    
-                    elif filter_name == 'mascara':
-                        # Máscara en el centro de la cara
-                        filter_width = int(w * 1.1)
-                        filter_height = int(h * 0.7)
-                        filter_scale = (filter_width, filter_height)
-                        pos_x = center_x - filter_width // 2
-                        pos_y = center_y - filter_height // 2 + h // 6
-                    
-                    else:
-                        # Fallback genérico
-                        filter_width = int(w * 1.2)
-                        filter_height = int(h * 0.8)
-                        filter_scale = (filter_width, filter_height)
-                        pos_x = center_x - filter_width // 2
-                        pos_y = center_y - filter_height // 2
-                    
-                    # Redimensionar filtro
-                    filter_resized = cv2.resize(filter_img, filter_scale, 
-                                               interpolation=cv2.INTER_AREA)
-                    
-                    # Asegurar que el filtro no sale de los bordes del frame
-                    x1 = max(0, pos_x)
-                    y1 = max(0, pos_y)
-                    x2 = min(frame.shape[1], pos_x + filter_width)
-                    y2 = min(frame.shape[0], pos_y + filter_height)
-                    
-                    # Ajustar el recorte del filtro si se sale de los bordes
-                    fx1 = max(0, -pos_x)
-                    fy1 = max(0, -pos_y)
-                    fx2 = fx1 + (x2 - x1)
-                    fy2 = fy1 + (y2 - y1)
-                    
-                    # Extraer región del frame donde se aplicará el filtro
-                    if y2 > y1 and x2 > x1 and fy2 > fy1 and fx2 > fx1:
-                        frame_roi = frame[y1:y2, x1:x2]
-                        
-                        # Si el filtro tiene canal alpha (4 canales)
-                        if len(filter_resized.shape) == 3 and filter_resized.shape[2] == 4:
-                            filter_bgr = filter_resized[:, :, :3]
-                            alpha = filter_resized[:, :, 3].astype(float) / 255.0
-                            
-                            # Extraer el recorte del filtro
-                            filter_roi = filter_bgr[fy1:fy2, fx1:fx2]
-                            alpha_roi = alpha[fy1:fy2, fx1:fx2]
-                            
-                            # Mezclar usando el canal alpha (blend)
-                            for c in range(3):
-                                frame_roi[:, :, c] = (frame_roi[:, :, c] * (1 - alpha_roi) + 
-                                                     filter_roi[:, :, c] * alpha_roi).astype(np.uint8)
-                        else:
-                            # Si es BGR (3 canales)
-                            filter_roi = filter_resized[fy1:fy2, fx1:fx2, :3]
-                            frame_roi[:] = filter_roi
-                        
-                        # Actualizar el frame
-                        frame[y1:y2, x1:x2] = frame_roi
-                
-                except Exception as e:
-                    pass  # Si hay error con un rostro, continuar con los demás
+            # Intentar usar MediaPipe para landmarks precisos
+            if HAS_MEDIAPIPE:
+                return self._apply_filter_mediapipe(frame, filter_img, filter_name)
+            else:
+                return self._apply_filter_enhanced(frame, filter_img, filter_name)
         
         except Exception as e:
-            pass  # Si hay error general, retornar el frame sin cambios
+            pass
         
         return frame
+    
+    def _apply_filter_mediapipe(self, frame: np.ndarray, filter_img: np.ndarray, 
+                                filter_name: str) -> np.ndarray:
+        """Aplica filtro usando MediaPipe para landmarks precisos."""
+        try:
+            mp_face_detection = mp.solutions.face_detection
+            
+            with mp_face_detection.FaceDetection(
+                model_selection=1, min_detection_confidence=0.5) as face_detection:
+                
+                rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                results = face_detection.process(rgb_frame)
+                
+                if not results.detections:
+                    return frame
+                
+                h, w, _ = frame.shape
+                
+                for detection in results.detections:
+                    bbox = detection.location_data.relative_bounding_box
+                    x = int(bbox.xmin * w)
+                    y = int(bbox.ymin * h)
+                    box_w = int(bbox.width * w)
+                    box_h = int(bbox.height * h)
+                    
+                    # Aplicar el filtro según el tipo
+                    if filter_name == 'perro':
+                        frame = self._blend_filter_mediapipe(
+                            frame, filter_img, x, y, box_w, box_h,
+                            width_mult=1.0, height_mult=1.0, 
+                            y_offset=-int(box_h * 0.05))
+                    
+                    elif filter_name == 'bigote':
+                        frame = self._blend_filter_mediapipe(
+                            frame, filter_img, x, y, box_w, box_h,
+                            width_mult=0.7, height_mult=0.3,
+                            y_offset=int(box_h * 0.35))
+                    
+                    elif filter_name == 'mascara':
+                        frame = self._blend_filter_mediapipe(
+                            frame, filter_img, x, y, box_w, box_h,
+                            width_mult=0.9, height_mult=0.55,
+                            y_offset=int(box_h * 0.15))
+                    
+                    elif filter_name == 'gafas':
+                        frame = self._blend_filter_mediapipe(
+                            frame, filter_img, x, y, box_w, box_h,
+                            width_mult=1.1, height_mult=0.4,
+                            y_offset=int(box_h * 0.1))
+                    
+                    elif filter_name == 'corona':
+                        frame = self._blend_filter_mediapipe(
+                            frame, filter_img, x, y, box_w, box_h,
+                            width_mult=1.15, height_mult=0.45,
+                            y_offset=-int(box_h * 0.2))
+                
+                return frame
+        
+        except Exception as e:
+            return self._apply_filter_enhanced(frame, filter_img, filter_name)
+    
+    def _blend_filter_mediapipe(self, frame: np.ndarray, filter_img: np.ndarray,
+                               x: int, y: int, box_w: int, box_h: int,
+                               width_mult: float, height_mult: float, 
+                               y_offset: int = 0) -> np.ndarray:
+        """Mezcla el filtro en el frame con MediaPipe."""
+        try:
+            # Calcular tamaño del filtro
+            filter_w = int(box_w * width_mult)
+            filter_h = int(box_h * height_mult)
+            
+            # Calcular posición
+            pos_x = x + (box_w - filter_w) // 2
+            pos_y = y + y_offset
+            
+            # Redimensionar filtro
+            filter_resized = cv2.resize(filter_img, (filter_w, filter_h), 
+                                       interpolation=cv2.INTER_AREA)
+            
+            # Aplicar blend
+            self._blend_overlay(frame, filter_resized, pos_x, pos_y)
+        
+        except:
+            pass
+        
+        return frame
+    
+    def _apply_filter_enhanced(self, frame: np.ndarray, filter_img: np.ndarray,
+                              filter_name: str) -> np.ndarray:
+        """Aplica filtro con algoritmo mejorado sin MediaPipe."""
+        faces = self.detect_faces(frame)
+        
+        for (x, y, w, h) in faces:
+            try:
+                # Calcular puntos clave más precisos
+                center_x = x + w // 2
+                center_y = y + h // 2
+                
+                # Proporciones faciales precisas
+                eyes_y = y + int(h * 0.35)
+                nose_y = y + int(h * 0.55)
+                mouth_y = y + int(h * 0.75)
+                
+                # Tamaños optimizados por filtro
+                if filter_name == 'perro':
+                    filter_w = int(w * 1.0)
+                    filter_h = int(h * 1.0)
+                    pos_y = y - int(h * 0.05)
+                
+                elif filter_name == 'bigote':
+                    filter_w = int(w * 0.65)
+                    filter_h = int(h * 0.28)
+                    pos_y = nose_y + int(h * 0.08)
+                
+                elif filter_name == 'mascara':
+                    filter_w = int(w * 0.85)
+                    filter_h = int(h * 0.52)
+                    pos_y = y + int(h * 0.12)
+                
+                elif filter_name == 'gafas':
+                    filter_w = int(w * 1.05)
+                    filter_h = int(h * 0.38)
+                    pos_y = eyes_y
+                
+                elif filter_name == 'corona':
+                    filter_w = int(w * 1.1)
+                    filter_h = int(h * 0.42)
+                    pos_y = y - int(h * 0.2)
+                
+                else:
+                    continue
+                
+                pos_x = center_x - filter_w // 2
+                
+                # Redimensionar y blendear
+                filter_resized = cv2.resize(filter_img, (filter_w, filter_h), 
+                                           interpolation=cv2.INTER_AREA)
+                
+                self._blend_overlay(frame, filter_resized, pos_x, pos_y)
+            
+            except Exception as e:
+                pass
+        
+        return frame
+    
+    def _blend_overlay(self, frame: np.ndarray, overlay: np.ndarray, 
+                       x: int, y: int) -> None:
+        """Blendea un overlay con el frame."""
+        try:
+            h_overlay, w_overlay = overlay.shape[:2]
+            
+            # Límites del frame
+            x1 = max(0, x)
+            y1 = max(0, y)
+            x2 = min(frame.shape[1], x + w_overlay)
+            y2 = min(frame.shape[0], y + h_overlay)
+            
+            # Ajuste de overlay si se sale de bordes
+            ox1 = max(0, -x)
+            oy1 = max(0, -y)
+            ox2 = ox1 + (x2 - x1)
+            oy2 = oy1 + (y2 - y1)
+            
+            if y2 > y1 and x2 > x1 and oy2 > oy1 and ox2 > ox1:
+                frame_roi = frame[y1:y2, x1:x2]
+                
+                if len(overlay.shape) == 3 and overlay.shape[2] == 4:
+                    overlay_bgr = overlay[oy1:oy2, ox1:ox2, :3]
+                    alpha = overlay[oy1:oy2, ox1:ox2, 3].astype(float) / 255.0
+                    
+                    for c in range(3):
+                        frame_roi[:, :, c] = (
+                            frame_roi[:, :, c] * (1 - alpha) + 
+                            overlay_bgr[:, :, c] * alpha
+                        ).astype(np.uint8)
+        
+        except:
+            pass
 
 
 def convert_frame_to_display(frame: np.ndarray) -> np.ndarray:
