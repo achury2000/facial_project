@@ -734,59 +734,27 @@ with st.sidebar:
     st.divider()
     
     # Información del proyecto
-    st.markdown("""
-        <h3 style="color: #23d5ab; margin-top: 25px; margin-bottom: 15px;">
-            ℹ️ INFORMACIÓN
-        </h3>
-    """, unsafe_allow_html=True)
+    st.markdown("### ℹ️ INFORMACIÓN")
     
-    st.markdown("""
-        <div style="background: linear-gradient(135deg, rgba(35, 213, 171, 0.2), rgba(35, 170, 213, 0.2)); 
-                    border-radius: 10px; 
-                    padding: 15px; 
-                    border-left: 4px solid #23d5ab;">
-            <h4 style="color: #23d5ab; margin-top: 0;">Facial Recognition ML</h4>
-            <p style="font-size: 13px; color: #c0c0c0; margin: 8px 0;">
-                ✨ Detección facial en tiempo real con IA
-            </p>
-            
-            <h4 style="color: #e0e0e0; margin: 12px 0 8px 0; font-size: 13px;">Detecta:</h4>
-            <ul style="font-size: 12px; color: #c0c0c0; margin: 5px 0;">
-                <li>😊 Emociones (7 tipos)</li>
-                <li>👥 Género (Hombre/Mujer)</li>
-                <li>🎂 Edad aproximada</li>
-                <li>🎭 Filtros interactivos</li>
-            </ul>
-            
-            <p style="font-size: 11px; color: #888; margin: 12px 0 0 0;">
-                ⚠️ Precisión ~80-90% en género. Usa correcciones si es necesario.
-            </p>
-        </div>
-    """, unsafe_allow_html=True)
+    st.info(
+        "**Facial Recognition ML**\n\n"
+        "✨ Detección facial en tiempo real con IA\n\n"
+        "**Detecta:**\n"
+        "• 😊 Emociones (7 tipos)\n"
+        "• 👥 Género (Hombre/Mujer)\n"
+        "• 🎂 Edad aproximada\n"
+        "• 🎭 Filtros interactivos\n\n"
+        "⚠️ Precisión ~80-90% en género. Usa correcciones si es necesario."
+    )
     
     st.divider()
     
     # Tecnologías
-    st.markdown("""
-        <div style="text-align: center; margin-top: 20px;">
-            <h4 style="color: #888; font-size: 12px; margin-bottom: 10px;">TECNOLOGÍAS</h4>
-            <p style="font-size: 11px; color: #666; line-height: 1.8;">
-                🎨 Streamlit<br>
-                👤 DeepFace<br>
-                📸 OpenCV<br>
-                🤖 MediaPipe
-            </p>
-        </div>
-        
-        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-            <p style="font-size: 10px; color: #666;">
-                © 2026 | 
-                <a href="https://github.com/achury2000/facial_project" style="color: #e73c7e; text-decoration: none;">
-                    GitHub
-                </a>
-            </p>
-        </div>
-    """, unsafe_allow_html=True)
+    st.markdown("### 🛠️ TECNOLOGÍAS")
+    st.markdown(
+        "🎨 **Streamlit** • 👤 **DeepFace** • 📸 **OpenCV** • 🤖 **MediaPipe**\n\n"
+        "[📂 GitHub Repository](https://github.com/achury2000/facial_project)"
+    )
 
 
 # ==================== CONTENIDO PRINCIPAL ====================
