@@ -167,7 +167,7 @@ class FacialAnalyzer:
         show_age: bool = True
     ) -> np.ndarray:
         """
-        Dibuja los resultados del análisis sobre el frame.
+        Dibuja los resultados del análisis sobre el frame con estilo moderno.
         
         Args:
             frame: Frame original
@@ -182,133 +182,158 @@ class FacialAnalyzer:
         """
         x, y, w, h = face_coords
         
-        # Dibujar rectángulo alrededor del rostro
-        color = (0, 255, 0)  # Verde
+        # ========== BORDE DEL ROSTRO - ESTILO MODERNO ==========
+        # Dibujar borde con esquinas redondeadas usando círculos en las esquinas
+        corner_radius = 15
+        color_border = (100, 200, 255)  # Azul celeste
+        thickness = 3
+        
+        # Esquinas
+        cv2.circle(frame, (x + corner_radius, y + corner_radius), corner_radius, color_border, thickness)
+        cv2.circle(frame, (x + w - corner_radius, y + corner_radius), corner_radius, color_border, thickness)
+        cv2.circle(frame, (x + corner_radius, y + h - corner_radius), corner_radius, color_border, thickness)
+        cv2.circle(frame, (x + w - corner_radius, y + h - corner_radius), corner_radius, color_border, thickness)
+        
+        # Líneas laterales
+        cv2.line(frame, (x + corner_radius, y), (x + w - corner_radius, y), color_border, thickness)
+        cv2.line(frame, (x + corner_radius, y + h), (x + w - corner_radius, y + h), color_border, thickness)
+        cv2.line(frame, (x, y + corner_radius), (x, y + h - corner_radius), color_border, thickness)
+        cv2.line(frame, (x + w, y + corner_radius), (x + w, y + h - corner_radius), color_border, thickness)
+        
+        # ========== PANEL DE INFORMACIÓN - ESTILO MODERNO ==========
+        # Crear panel semi-transparente a la izquierda o arriba
+        panel_width = 280
+        panel_height = 120
+        panel_x = max(0, x - panel_width - 20)
+        panel_y = max(0, y - 10)
+        
+        # Si hay espacio a la izquierda, usar ahí; si no, usar arriba
+        if panel_x < 0:
+            panel_x = x
+            panel_y = max(0, y - panel_height - 20)
+        
+        # Asegurar que el panel no se salga del frame
+        panel_x = max(0, min(panel_x, frame.shape[1] - panel_width))
+        panel_y = max(0, min(panel_y, frame.shape[0] - panel_height))
+        
+        # Crear overlay semi-transparente
+        overlay = frame.copy()
+        cv2.rectangle(overlay, 
+                     (panel_x, panel_y), 
+                     (panel_x + panel_width, panel_y + panel_height),
+                     (20, 20, 60), 
+                     -1)
+        
+        # Borde del panel
+        cv2.rectangle(overlay,
+                     (panel_x, panel_y),
+                     (panel_x + panel_width, panel_y + panel_height),
+                     (100, 200, 255),
+                     2)
+        
+        # Blend el overlay
+        cv2.addWeighted(overlay, 0.7, frame, 0.3, 0, frame)
+        
+        # ========== TEXTO DE ANÁLISIS - ESTILO COLORIDO ==========
+        font = cv2.FONT_HERSHEY_DUPLEX
+        font_scale = 0.9
         thickness = 2
-        cv2.rectangle(frame, (x, y), (x+w, y+h), color, thickness)
+        line_height = 30
         
-        # Preparar texto con resultados
-        text_lines = []
-        y_offset = y - 10
+        text_y = panel_y + 25
+        line_num = 0
         
+        # Emoción
         if show_emotion and 'dominant_emotion' in analysis_result:
             emotion = self.emotion_dict.get(
                 analysis_result['dominant_emotion'],
                 analysis_result['dominant_emotion']
             )
-            text_lines.append(f"Emoción: {emotion}")
+            emotion_color = self.get_emotion_color(analysis_result['dominant_emotion'])
+            
+            # Icono + Texto
+            text = f"😊 {emotion.upper()}"
+            cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
+                       font, font_scale, emotion_color, thickness, cv2.LINE_AA)
+            line_num += 1
         
+        # Género
         if show_gender and 'gender' in analysis_result:
             try:
                 gender_val = analysis_result['gender']
                 
-                # Manejar diferentes formatos con más robustez
                 if isinstance(gender_val, dict):
-                    # Si es diccionario {Man: X, Woman: Y}, elegir el de mayor valor
-                    # Pero normalizar las claves primero
                     gender_dict_norm = {}
                     for k, v in gender_val.items():
                         k_lower = str(k).lower().strip()
                         gender_dict_norm[k_lower] = v
                     
-                    # Si hay 'woman' key, usar ese valor
                     if 'woman' in gender_dict_norm:
                         woman_prob = gender_dict_norm.get('woman', 0)
                         man_prob = gender_dict_norm.get('man', 0)
                         gender = 'Woman' if woman_prob >= man_prob else 'Man'
                     else:
-                        # Si no, elegir el máximo
                         gender = max(gender_dict_norm, key=gender_dict_norm.get)
                 else:
-                    # Si es string, usarlo directamente
                     gender = str(gender_val).strip()
                 
-                # Convertir a formato legible con mejor detección
                 gender_lower = str(gender).lower().strip()
                 if any(x in gender_lower for x in ['woman', 'female', 'mujer', 'femenino', 'f', 'w']):
-                    gender_text = "Mujer 👩"
+                    gender_text = "MUJER"
+                    gender_color = (255, 105, 180)  # Rosa
                 elif any(x in gender_lower for x in ['man', 'male', 'hombre', 'masculino', 'm']):
-                    gender_text = "Hombre 👨"
+                    gender_text = "HOMBRE"
+                    gender_color = (100, 150, 255)  # Azul
                 else:
-                    # Default - intentar usar el valor original
-                    gender_text = "No definido"
+                    gender_text = "NO DEFINIDO"
+                    gender_color = (200, 200, 200)  # Gris
                 
-                text_lines.append(f"Género: {gender_text}")
+                text = f"👤 {gender_text}"
+                cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
+                           font, font_scale, gender_color, thickness, cv2.LINE_AA)
+                line_num += 1
             except Exception as e:
                 pass
         
+        # Edad
         if show_age and 'age' in analysis_result:
             try:
                 age = analysis_result['age']
-                # Asegurar que sea número
                 age_val = int(float(age))
-                text_lines.append(f"Edad: ~{age_val} años")
+                
+                # Determinar color por rango de edad
+                if age_val < 18:
+                    age_color = (0, 255, 100)  # Verde
+                elif age_val < 40:
+                    age_color = (0, 200, 255)  # Naranja
+                elif age_val < 65:
+                    age_color = (100, 200, 255)  # Azul
+                else:
+                    age_color = (255, 100, 100)  # Rojo
+                
+                text = f"🎂 EDAD: ~{age_val}"
+                cv2.putText(frame, text, (panel_x + 15, text_y + (line_num * line_height)),
+                           font, font_scale, age_color, thickness, cv2.LINE_AA)
             except:
                 pass
-        
-        # Dibujar texto - MEJORADO PARA LEGIBILIDAD
-        font = cv2.FONT_HERSHEY_DUPLEX
-        font_scale = 1.2  # Aumentado de 0.6
-        font_color = (255, 255, 255)  # Blanco
-        bg_color = (0, 0, 0)  # Negro para contraste
-        thickness = 2
-        
-        for i, text in enumerate(text_lines):
-            # Obtener tamaño del texto
-            text_size = cv2.getTextSize(text, font, font_scale, thickness)[0]
-            
-            # Posicionar encima del rostro
-            text_x = x + 5
-            text_y = y - 10 - (i * 35)  # Espaciado mayor entre líneas
-            
-            # Crear fondo más grande y visible
-            padding = 8
-            cv2.rectangle(
-                frame,
-                (text_x - padding, text_y - text_size[1] - padding),
-                (text_x + text_size[0] + padding, text_y + padding),
-                bg_color,
-                -1
-            )
-            
-            # Dibujar borde para mayor contraste
-            cv2.rectangle(
-                frame,
-                (text_x - padding, text_y - text_size[1] - padding),
-                (text_x + text_size[0] + padding, text_y + padding),
-                (0, 255, 0),
-                2
-            )
-            
-            # Dibujar texto
-            cv2.putText(
-                frame,
-                text,
-                (text_x, text_y),
-                font,
-                font_scale,
-                font_color,
-                thickness,
-                cv2.LINE_AA
-            )
         
         return frame
     
     def get_emotion_color(self, emotion: str) -> Tuple[int, int, int]:
         """
-        Retorna un color RGB basado en la emoción detectada.
+        Retorna un color BGR basado en la emoción detectada.
         
         Args:
             emotion: Nombre de la emoción
         
         Returns:
-            Tupla RGB (B, G, R) para OpenCV
+            Tupla BGR (B, G, R) para OpenCV
         """
         emotion_colors = {
             'happy': (0, 255, 255),      # Amarillo
             'sad': (255, 0, 0),          # Azul
             'angry': (0, 0, 255),        # Rojo
-            'surprise': (0, 255, 255),   # Amarillo
+            'surprise': (200, 150, 255), # Púrpura claro
             'fear': (128, 0, 128),       # Púrpura
             'disgust': (0, 165, 255),    # Naranja
             'neutral': (128, 128, 128)   # Gris
