@@ -47,47 +47,49 @@ st.markdown("""
         50% { transform: translateY(-10px); }
     }
     
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.8; }
-    }
-    
     @keyframes slideIn {
         from { opacity: 0; transform: translateX(-20px); }
         to { opacity: 1; transform: translateX(0); }
     }
     
-    /* =============== FONDO ANIMADO =============== */
-    * {
-        background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-        background-size: 400% 400%;
-        animation: gradientShift 15s ease infinite;
-    }
-    
+    /* =============== FONDO PRINCIPAL =============== */
     .main {
-        background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a1a2e 100%);
-        animation: gradientShift 20s ease infinite;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
+        background-attachment: fixed !important;
     }
     
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
+    }
+    
+    [data-testid="stMain"] {
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
+    }
+    
+    /* =============== SIDEBAR =============== */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #16213e 0%, #0f3460 100%);
+        background: linear-gradient(180deg, #1a0033 0%, #330066 50%, #1a0033 100%) !important;
+    }
+    
+    [data-testid="stSidebarNav"] {
+        background: transparent !important;
     }
     
     /* =============== HEADER PRINCIPAL =============== */
     .main-header {
         text-align: center;
         padding: 40px 20px;
-        background: linear-gradient(135deg, rgba(238, 119, 82, 0.2) 0%, rgba(35, 213, 171, 0.2) 100%);
+        background: linear-gradient(135deg, rgba(76, 175, 255, 0.15) 0%, rgba(102, 51, 153, 0.15) 100%);
         backdrop-filter: blur(20px);
         border-radius: 25px;
-        border: 2px solid rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(102, 200, 255, 0.4);
         margin-bottom: 30px;
         animation: slideIn 0.8s ease-out;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 20px 60px rgba(76, 175, 255, 0.2);
     }
     
     .main-header h1 {
-        background: linear-gradient(135deg, #e73c7e, #23a6d5, #23d5ab);
+        background: linear-gradient(135deg, #4cbfff, #a855f7, #ec4899);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -107,117 +109,94 @@ st.markdown("""
     
     /* =============== SECCIÓN DE CAPTURA =============== */
     .capture-section {
-        background: linear-gradient(135deg, rgba(45, 27, 78, 0.6) 0%, rgba(15, 52, 96, 0.6) 100%);
+        background: linear-gradient(135deg, rgba(76, 175, 255, 0.12) 0%, rgba(102, 51, 153, 0.12) 100%);
         backdrop-filter: blur(15px);
         border-radius: 20px;
-        border: 2px solid rgba(231, 60, 126, 0.3);
+        border: 2px solid rgba(76, 175, 255, 0.3);
         padding: 30px;
         margin: 20px 0;
         animation: slideIn 0.8s ease-out 0.2s both;
-        box-shadow: 0 15px 50px rgba(231, 60, 126, 0.15);
+        box-shadow: 0 15px 50px rgba(76, 175, 255, 0.1);
     }
     
     .capture-section h2 {
-        color: #e73c7e;
+        color: #4cbfff;
         font-size: 2em;
         margin-bottom: 20px;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     }
     
+    .capture-section p {
+        color: #c0c0c0;
+        font-size: 1.1em;
+    }
+    
     /* =============== BOTONES MEJORADOS =============== */
     .stButton > button {
-        background: linear-gradient(135deg, #e73c7e 0%, #ee7752 100%);
-        color: white;
-        border: none;
-        padding: 12px 30px;
-        border-radius: 15px;
-        font-weight: bold;
-        font-size: 1.1em;
-        transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
-        box-shadow: 0 5px 20px rgba(231, 60, 126, 0.4);
-        text-transform: uppercase;
-        letter-spacing: 1px;
+        background: linear-gradient(135deg, #4cbfff 0%, #a855f7 100%) !important;
+        color: white !important;
+        border: none !important;
+        padding: 12px 30px !important;
+        border-radius: 15px !important;
+        font-weight: bold !important;
+        font-size: 1.1em !important;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1) !important;
+        box-shadow: 0 5px 20px rgba(76, 175, 255, 0.4) !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1px !important;
     }
     
     .stButton > button:hover {
-        transform: translateY(-4px) scale(1.05);
-        box-shadow: 0 10px 30px rgba(231, 60, 126, 0.6);
+        transform: translateY(-4px) scale(1.05) !important;
+        box-shadow: 0 10px 30px rgba(76, 175, 255, 0.6) !important;
     }
     
     .stButton > button:active {
-        transform: translateY(-2px) scale(0.98);
+        transform: translateY(-2px) scale(0.98) !important;
     }
     
     /* =============== CARDS MÉTRICAS =============== */
     .metric-card {
-        background: linear-gradient(135deg, rgba(238, 119, 82, 0.15) 0%, rgba(35, 213, 171, 0.15) 100%);
+        background: linear-gradient(135deg, rgba(76, 175, 255, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%);
         backdrop-filter: blur(15px);
         border-radius: 18px;
-        border: 2px solid rgba(35, 213, 171, 0.3);
+        border: 2px solid rgba(76, 175, 255, 0.3);
         padding: 25px;
         margin: 15px 0;
         animation: float 3s ease-in-out infinite;
-        box-shadow: 0 10px 40px rgba(35, 213, 171, 0.1);
+        box-shadow: 0 10px 40px rgba(76, 175, 255, 0.1);
         transition: all 0.3s ease;
     }
     
     .metric-card:hover {
-        border-color: rgba(231, 60, 126, 0.6);
-        box-shadow: 0 15px 50px rgba(231, 60, 126, 0.2);
+        border-color: rgba(168, 85, 247, 0.6);
+        box-shadow: 0 15px 50px rgba(168, 85, 247, 0.2);
         transform: translateY(-5px);
     }
     
-    /* =============== CONTROLES SIDEBAR =============== */
-    .streamlit-expanderHeader {
-        background: linear-gradient(135deg, rgba(231, 60, 126, 0.2) 0%, rgba(35, 213, 171, 0.2) 100%);
-        border-radius: 12px;
-        border: 1px solid rgba(231, 60, 126, 0.3);
-        color: #e0e0e0;
-        font-weight: 600;
-        padding: 12px;
-        transition: all 0.3s ease;
+    .metric-card h3 {
+        color: #4cbfff;
+        font-weight: 700;
     }
     
-    .streamlit-expanderHeader:hover {
-        background: linear-gradient(135deg, rgba(231, 60, 126, 0.3) 0%, rgba(35, 213, 171, 0.3) 100%);
-        border-color: rgba(231, 60, 126, 0.5);
-    }
-    
-    /* =============== CHECKBOX Y TOGGLE =============== */
-    .stCheckbox {
-        animation: slideIn 0.6s ease-out;
-    }
-    
-    .stCheckbox label {
-        color: #e0e0e0;
-        font-weight: 500;
-        font-size: 1.05em;
-    }
-    
-    /* =============== SELECT BOXES =============== */
-    .stSelectbox {
-        animation: slideIn 0.6s ease-out;
-    }
-    
-    .stSelectbox label {
-        color: #e0e0e0;
-        font-weight: 600;
-        font-size: 1.05em;
+    .metric-card li {
+        color: #c0c0c0;
     }
     
     /* =============== INSTRUCCIONES =============== */
     .instructions {
-        background: linear-gradient(135deg, rgba(35, 187, 255, 0.15) 0%, rgba(35, 213, 171, 0.15) 100%);
-        border-left: 4px solid #23d5ab;
+        background: linear-gradient(135deg, rgba(76, 175, 255, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%);
+        border-left: 4px solid #4cbfff;
         border-radius: 10px;
         padding: 20px;
         margin: 20px 0;
         color: #e0e0e0;
         animation: slideIn 0.8s ease-out 0.4s both;
+        backdrop-filter: blur(10px);
     }
     
     .instructions h3 {
-        color: #23d5ab;
+        color: #4cbfff;
         margin-top: 0;
     }
     
@@ -228,19 +207,63 @@ st.markdown("""
     .instructions li {
         margin: 10px 0;
         line-height: 1.6;
+        color: #c0c0c0;
     }
     
     /* =============== TEXTO PRINCIPAL =============== */
     h1, h2, h3 {
-        color: #e0e0e0;
+        color: #e0e0e0 !important;
     }
     
-    p {
-        color: #c0c0c0;
-        line-height: 1.7;
+    p, li {
+        color: #c0c0c0 !important;
     }
     
-    /* =============== EFECTOS DE SCROLL =============== */
+    /* =============== CHECKBOX Y TOGGLE =============== */
+    .stCheckbox {
+        animation: slideIn 0.6s ease-out;
+    }
+    
+    .stCheckbox label {
+        color: #c0c0c0 !important;
+        font-weight: 500;
+        font-size: 1.05em;
+    }
+    
+    /* =============== SELECT BOXES =============== */
+    .stSelectbox {
+        animation: slideIn 0.6s ease-out;
+    }
+    
+    .stSelectbox label {
+        color: #c0c0c0 !important;
+        font-weight: 600;
+        font-size: 1.05em;
+    }
+    
+    .stSelectbox > div > div {
+        background: rgba(51, 0, 102, 0.6) !important;
+        border: 1px solid rgba(76, 175, 255, 0.3) !important;
+        color: #e0e0e0 !important;
+    }
+    
+    /* =============== EXPANDABLE HEADERS =============== */
+    .streamlit-expanderHeader {
+        background: linear-gradient(135deg, rgba(76, 175, 255, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%);
+        border-radius: 12px;
+        border: 1px solid rgba(76, 175, 255, 0.3);
+        color: #e0e0e0 !important;
+        font-weight: 600;
+        padding: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .streamlit-expanderHeader:hover {
+        background: linear-gradient(135deg, rgba(76, 175, 255, 0.25) 0%, rgba(168, 85, 247, 0.25) 100%);
+        border-color: rgba(76, 175, 255, 0.5);
+    }
+    
+    /* =============== EFFECTS SCROLL =============== */
     ::-webkit-scrollbar {
         width: 10px;
     }
@@ -250,32 +273,32 @@ st.markdown("""
     }
     
     ::-webkit-scrollbar-thumb {
-        background: linear-gradient(135deg, #e73c7e, #ee7752);
+        background: linear-gradient(135deg, #4cbfff, #a855f7);
         border-radius: 10px;
     }
     
     ::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(135deg, #23a6d5, #23d5ab);
+        background: linear-gradient(135deg, #a855f7, #ec4899);
     }
     
-    /* =============== INFORMACIÓN FOOTER =============== */
+    /* =============== FOOTER =============== */
     .footer {
         text-align: center;
         color: #808080;
         font-size: 0.9em;
         margin-top: 40px;
         padding-top: 30px;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 1px solid rgba(76, 175, 255, 0.1);
     }
     
     .footer a {
-        color: #23d5ab;
+        color: #4cbfff;
         text-decoration: none;
         transition: all 0.3s ease;
     }
     
     .footer a:hover {
-        color: #e73c7e;
+        color: #a855f7;
         text-decoration: underline;
     }
     
