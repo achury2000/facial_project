@@ -32,55 +32,263 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Estilos CSS personalizados (Glassmorphism)
+# Estilos CSS personalizados MEJORADOS Y ANIMADOS
 st.markdown("""
     <style>
-    /* Estilos generales */
-    body {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: #fff;
+    /* =============== ANIMACIONES =============== */
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
     }
     
-    /* Header styling */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    /* =============== FONDO ANIMADO =============== */
+    * {
+        background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+    }
+    
+    .main {
+        background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a1a2e 100%);
+        animation: gradientShift 20s ease infinite;
+    }
+    
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #16213e 0%, #0f3460 100%);
+    }
+    
+    /* =============== HEADER PRINCIPAL =============== */
     .main-header {
         text-align: center;
-        padding: 20px;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
+        padding: 40px 20px;
+        background: linear-gradient(135deg, rgba(238, 119, 82, 0.2) 0%, rgba(35, 213, 171, 0.2) 100%);
+        backdrop-filter: blur(20px);
+        border-radius: 25px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 30px;
+        animation: slideIn 0.8s ease-out;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    .main-header h1 {
+        background: linear-gradient(135deg, #e73c7e, #23a6d5, #23d5ab);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 3.5em;
+        font-weight: 900;
+        margin: 0;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .main-header p {
+        color: #e0e0e0;
+        font-size: 1.3em;
+        margin-top: 10px;
+        font-weight: 500;
+    }
+    
+    /* =============== SECCIÓN DE CAPTURA =============== */
+    .capture-section {
+        background: linear-gradient(135deg, rgba(45, 27, 78, 0.6) 0%, rgba(15, 52, 96, 0.6) 100%);
+        backdrop-filter: blur(15px);
         border-radius: 20px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(231, 60, 126, 0.3);
+        padding: 30px;
+        margin: 20px 0;
+        animation: slideIn 0.8s ease-out 0.2s both;
+        box-shadow: 0 15px 50px rgba(231, 60, 126, 0.15);
+    }
+    
+    .capture-section h2 {
+        color: #e73c7e;
+        font-size: 2em;
         margin-bottom: 20px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     }
     
-    /* Cards styling */
-    .metric-card {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border-radius: 15px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        padding: 20px;
-        margin: 10px 0;
-    }
-    
-    /* Botones estilizados */
+    /* =============== BOTONES MEJORADOS =============== */
     .stButton > button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #e73c7e 0%, #ee7752 100%);
         color: white;
         border: none;
-        padding: 10px 20px;
-        border-radius: 10px;
+        padding: 12px 30px;
+        border-radius: 15px;
         font-weight: bold;
-        transition: all 0.3s ease;
+        font-size: 1.1em;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+        box-shadow: 0 5px 20px rgba(231, 60, 126, 0.4);
+        text-transform: uppercase;
+        letter-spacing: 1px;
     }
     
     .stButton > button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 10px 30px rgba(231, 60, 126, 0.6);
     }
     
-    /* Sidebar styling */
-    .sidebar .sidebar-content {
+    .stButton > button:active {
+        transform: translateY(-2px) scale(0.98);
+    }
+    
+    /* =============== CARDS MÉTRICAS =============== */
+    .metric-card {
+        background: linear-gradient(135deg, rgba(238, 119, 82, 0.15) 0%, rgba(35, 213, 171, 0.15) 100%);
+        backdrop-filter: blur(15px);
+        border-radius: 18px;
+        border: 2px solid rgba(35, 213, 171, 0.3);
+        padding: 25px;
+        margin: 15px 0;
+        animation: float 3s ease-in-out infinite;
+        box-shadow: 0 10px 40px rgba(35, 213, 171, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .metric-card:hover {
+        border-color: rgba(231, 60, 126, 0.6);
+        box-shadow: 0 15px 50px rgba(231, 60, 126, 0.2);
+        transform: translateY(-5px);
+    }
+    
+    /* =============== CONTROLES SIDEBAR =============== */
+    .streamlit-expanderHeader {
+        background: linear-gradient(135deg, rgba(231, 60, 126, 0.2) 0%, rgba(35, 213, 171, 0.2) 100%);
+        border-radius: 12px;
+        border: 1px solid rgba(231, 60, 126, 0.3);
+        color: #e0e0e0;
+        font-weight: 600;
+        padding: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .streamlit-expanderHeader:hover {
+        background: linear-gradient(135deg, rgba(231, 60, 126, 0.3) 0%, rgba(35, 213, 171, 0.3) 100%);
+        border-color: rgba(231, 60, 126, 0.5);
+    }
+    
+    /* =============== CHECKBOX Y TOGGLE =============== */
+    .stCheckbox {
+        animation: slideIn 0.6s ease-out;
+    }
+    
+    .stCheckbox label {
+        color: #e0e0e0;
+        font-weight: 500;
+        font-size: 1.05em;
+    }
+    
+    /* =============== SELECT BOXES =============== */
+    .stSelectbox {
+        animation: slideIn 0.6s ease-out;
+    }
+    
+    .stSelectbox label {
+        color: #e0e0e0;
+        font-weight: 600;
+        font-size: 1.05em;
+    }
+    
+    /* =============== INSTRUCCIONES =============== */
+    .instructions {
+        background: linear-gradient(135deg, rgba(35, 187, 255, 0.15) 0%, rgba(35, 213, 171, 0.15) 100%);
+        border-left: 4px solid #23d5ab;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        color: #e0e0e0;
+        animation: slideIn 0.8s ease-out 0.4s both;
+    }
+    
+    .instructions h3 {
+        color: #23d5ab;
+        margin-top: 0;
+    }
+    
+    .instructions ol {
+        padding-left: 25px;
+    }
+    
+    .instructions li {
+        margin: 10px 0;
+        line-height: 1.6;
+    }
+    
+    /* =============== TEXTO PRINCIPAL =============== */
+    h1, h2, h3 {
+        color: #e0e0e0;
+    }
+    
+    p {
+        color: #c0c0c0;
+        line-height: 1.7;
+    }
+    
+    /* =============== EFECTOS DE SCROLL =============== */
+    ::-webkit-scrollbar {
+        width: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
         background: rgba(255, 255, 255, 0.05);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #e73c7e, #ee7752);
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #23a6d5, #23d5ab);
+    }
+    
+    /* =============== INFORMACIÓN FOOTER =============== */
+    .footer {
+        text-align: center;
+        color: #808080;
+        font-size: 0.9em;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .footer a {
+        color: #23d5ab;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .footer a:hover {
+        color: #e73c7e;
+        text-decoration: underline;
+    }
+    
+    /* =============== RESPONSIVE =============== */
+    @media (max-width: 768px) {
+        .main-header h1 {
+            font-size: 2.5em;
+        }
+        
+        .stButton > button {
+            width: 100%;
+            padding: 15px 20px;
+        }
     }
     </style>
 """, unsafe_allow_html=True)
@@ -401,59 +609,99 @@ def analyze_uploaded_image(image_path, analyzer):
 
 # ==================== SIDEBAR - CONFIGURACIÓN ====================
 with st.sidebar:
-    st.markdown("### ⚙️ Configuración")
+    st.markdown("""
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="background: linear-gradient(135deg, #e73c7e, #ee7752); 
+                       -webkit-background-clip: text; 
+                       -webkit-text-fill-color: transparent; 
+                       background-clip: text; 
+                       margin: 0;">
+                ⚙️ CONFIGURACIÓN
+            </h2>
+        </div>
+    """, unsafe_allow_html=True)
     st.divider()
     
     # Opciones de análisis
-    st.markdown("**Habilitar análisis de:**")
-    st.session_state.toggle_emotion = st.checkbox("😊 Emociones", value=st.session_state.toggle_emotion)
-    st.session_state.toggle_gender = st.checkbox("👥 Género", value=st.session_state.toggle_gender)
-    st.session_state.toggle_age = st.checkbox("🎂 Edad", value=st.session_state.toggle_age)
+    st.markdown("""
+        <h3 style="color: #23d5ab; margin-top: 20px; margin-bottom: 15px;">
+            📊 Habilitar Análisis
+        </h3>
+    """, unsafe_allow_html=True)
+    
+    col1, col2 = st.columns([1, 3])
+    with col1:
+        st.markdown("😊")
+    with col2:
+        st.session_state.toggle_emotion = st.checkbox("Emociones", value=st.session_state.toggle_emotion)
+    
+    col1, col2 = st.columns([1, 3])
+    with col1:
+        st.markdown("👥")
+    with col2:
+        st.session_state.toggle_gender = st.checkbox("Género", value=st.session_state.toggle_gender)
+    
+    col1, col2 = st.columns([1, 3])
+    with col1:
+        st.markdown("🎂")
+    with col2:
+        st.session_state.toggle_age = st.checkbox("Edad", value=st.session_state.toggle_age)
     
     st.divider()
     
     # Opciones de filtros
-    st.markdown("**🎭 Filtros tipo Snapchat:**")
-    st.session_state.filter_enabled = st.checkbox("Habilitar filtros", value=False)
+    st.markdown("""
+        <h3 style="color: #23a6d5; margin-top: 20px; margin-bottom: 15px;">
+            🎭 FILTROS SNAPCHAT
+        </h3>
+    """, unsafe_allow_html=True)
+    
+    st.session_state.filter_enabled = st.checkbox("🎬 Habilitar filtros", value=False)
     
     if st.session_state.filter_enabled:
         st.session_state.selected_filter = st.selectbox(
-            "Selecciona un filtro:",
+            "⬇️ Selecciona un filtro:",
             ["ninguno", "perro", "gafas", "bigote", "corona", "mascara"],
-            index=0
+            index=0,
+            help="Elige el filtro que deseas aplicar"
         )
+        st.markdown("""
+            <div style="background: rgba(35, 213, 171, 0.1); 
+                        border-left: 3px solid #23d5ab; 
+                        padding: 10px; 
+                        border-radius: 5px; 
+                        font-size: 12px; 
+                        color: #c0c0c0;">
+                ✨ El filtro se aplicará en tiempo real sobre los rostros detectados
+            </div>
+        """, unsafe_allow_html=True)
     else:
         st.session_state.selected_filter = "ninguno"
     
     st.divider()
     
-    # Opciones de corrección (si DeepFace falla)
-    st.markdown("**🔧 Correcciones (si el modelo falla):**")
+    # Opciones de corrección
+    st.markdown("""
+        <h3 style="color: #ee7752; margin-top: 20px; margin-bottom: 15px;">
+            🔧 CORRECCIONES
+        </h3>
+    """, unsafe_allow_html=True)
+    
     st.session_state.invert_gender = st.checkbox(
-        "Invertir género detectado",
+        "↔️ Invertir género detectado",
         value=False,
-        help="Usa esto si el modelo siempre detecta género al revés"
-    )
-    
-    st.divider()
-    
-    # Información del proyecto
-    st.markdown("### 📋 Información")
-    st.info(
-        "**Facial Recognition ML**\n\n"
-        "Aplicación interactiva para reconocimiento facial en tiempo real.\n\n"
-        "Detecta:\n"
-        "• 😊 Emociones (7 tipos)\n"
-        "• 👥 Género\n"
-        "• 🎂 Edad aproximada\n\n"
-        "Tecnología: DeepFace + OpenCV\n\n"
-        "⚠️ Nota: El modelo tiene ~80-90% precisión en género. Si falla, usa 'Invertir género'."
+        help="Activa esto si el modelo siempre detecta el género al revés"
     )
     
     st.divider()
     
     # Modo de operación
-    st.markdown("### 🚀 Modo de Operación")
+    st.markdown("""
+        <h3 style="color: #e73c7e; margin-top: 20px; margin-bottom: 15px;">
+            🚀 MODO DE OPERACIÓN
+        </h3>
+    """, unsafe_allow_html=True)
+    
     mode = st.radio(
         "Selecciona modo:",
         ["📹 Captura en Vivo", "🖼️ Cargar Imagen"],
@@ -462,58 +710,121 @@ with st.sidebar:
     
     st.divider()
     
-    # Créditos
-    st.markdown(
-        """
-        ---
-        **Desarrollado con:**
-        - 🎨 [Streamlit](https://streamlit.io)
-        - 👤 [DeepFace](https://github.com/serengp/deepface)
-        - 📸 [OpenCV](https://opencv.org)
-        """
-    )
+    # Información del proyecto
+    st.markdown("""
+        <h3 style="color: #23d5ab; margin-top: 25px; margin-bottom: 15px;">
+            ℹ️ INFORMACIÓN
+        </h3>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+        <div style="background: linear-gradient(135deg, rgba(35, 213, 171, 0.2), rgba(35, 170, 213, 0.2)); 
+                    border-radius: 10px; 
+                    padding: 15px; 
+                    border-left: 4px solid #23d5ab;">
+            <h4 style="color: #23d5ab; margin-top: 0;">Facial Recognition ML</h4>
+            <p style="font-size: 13px; color: #c0c0c0; margin: 8px 0;">
+                ✨ Detección facial en tiempo real con IA
+            </p>
+            
+            <h4 style="color: #e0e0e0; margin: 12px 0 8px 0; font-size: 13px;">Detecta:</h4>
+            <ul style="font-size: 12px; color: #c0c0c0; margin: 5px 0;">
+                <li>😊 Emociones (7 tipos)</li>
+                <li>👥 Género (Hombre/Mujer)</li>
+                <li>🎂 Edad aproximada</li>
+                <li>🎭 Filtros interactivos</li>
+            </ul>
+            
+            <p style="font-size: 11px; color: #888; margin: 12px 0 0 0;">
+                ⚠️ Precisión ~80-90% en género. Usa correcciones si es necesario.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    st.divider()
+    
+    # Tecnologías
+    st.markdown("""
+        <div style="text-align: center; margin-top: 20px;">
+            <h4 style="color: #888; font-size: 12px; margin-bottom: 10px;">TECNOLOGÍAS</h4>
+            <p style="font-size: 11px; color: #666; line-height: 1.8;">
+                🎨 Streamlit<br>
+                👤 DeepFace<br>
+                📸 OpenCV<br>
+                🤖 MediaPipe
+            </p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p style="font-size: 10px; color: #666;">
+                © 2026 | 
+                <a href="https://github.com/achury2000/facial_project" style="color: #e73c7e; text-decoration: none;">
+                    GitHub
+                </a>
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 # ==================== CONTENIDO PRINCIPAL ====================
-# Header
+# Header MEJORADO
 st.markdown("""
     <div class="main-header">
         <h1>👤 Reconocimiento Facial con ML</h1>
-        <p style="font-size: 16px; margin: 10px 0;">
-            Detección de emociones, género y edad en tiempo real
+        <p>✨ Detección de emociones, género y edad en tiempo real ✨</p>
+        <p style="font-size: 13px; color: #999; margin-top: 15px;">
+            Powered by Streamlit | DeepFace | OpenCV
         </p>
     </div>
 """, unsafe_allow_html=True)
 
 # Contenido principal
 if mode == "📹 Captura en Vivo":
-    st.markdown("## 📹 Captura en Tiempo Real")
+    st.markdown("""
+        <div class="capture-section">
+            <h2>🎥 Captura en Tiempo Real</h2>
+            <p>Presiona el botón para comenzar a capturar y analizar rostros en vivo</p>
+        </div>
+    """, unsafe_allow_html=True)
     
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns([2, 2, 1])
     
     with col1:
-        if st.button("▶️ Iniciar Cámara", key="start_camera"):
+        if st.button("▶️  INICIAR CÁMARA", key="start_camera", use_container_width=True):
             st.session_state.camera_running = True
             capture_and_process(load_analyzer())
     
     with col2:
-        if st.button("⏹️ Detener Cámara", key="stop_camera"):
+        if st.button("⏹️  DETENER CÁMARA", key="stop_camera", use_container_width=True):
             st.session_state.camera_running = False
     
-    st.info(
-        "📌 **Instrucciones:**\n"
-        "1. Presiona 'Iniciar Cámara' para comenzar\n"
-        "2. Asegúrate de que tu cámara está conectada\n"
-        "3. Los rostros serán detectados automáticamente\n"
-        "4. Presiona 'Detener Cámara' para finalizar"
-    )
+    with col3:
+        st.markdown("")  # Espaciador
+    
+    st.markdown("""
+        <div class="instructions">
+            <h3>🎯 Instrucciones:</h3>
+            <ol>
+                <li><strong>Presiona 'Iniciar Cámara'</strong> para comenzar la captura</li>
+                <li><strong>Asegúrate</strong> de que tu cámara está conectada</li>
+                <li><strong>Los rostros</strong> serán detectados automáticamente</li>
+                <li><strong>Presiona 'Detener Cámara'</strong> para finalizar la captura</li>
+            </ol>
+        </div>
+    """, unsafe_allow_html=True)
 
 else:  # Modo de cargar imagen
-    st.markdown("## 🖼️ Análisis de Imagen")
+    st.markdown("""
+        <div class="capture-section">
+            <h2>🖼️ Análisis de Imagen</h2>
+            <p>Carga una imagen para realizar análisis facial detallado</p>
+        </div>
+    """, unsafe_allow_html=True)
     
     uploaded_file = st.file_uploader(
-        "Carga una imagen para análisis:",
-        type=['jpg', 'jpeg', 'png', 'bmp']
+        "📤 Selecciona una imagen para análisis:",
+        type=['jpg', 'jpeg', 'png', 'bmp'],
+        help="Soporta imágenes en formato JPG, JPE, PNG y BMP"
     )
     
     if uploaded_file is not None:
@@ -529,24 +840,51 @@ else:  # Modo de cargar imagen
             # Analizar
             analyze_uploaded_image(temp_path, load_analyzer())
     else:
-        st.warning("Por favor, carga una imagen para comenzar el análisis")
+        col1, col2 = st.columns(2)
         
-        # Mostrar ejemplos
-        st.markdown("### 💡 Sugerencias")
-        st.write(
-            "• Utiliza imágenes de rostros claramente visibles\n"
-            "• Asegúrate de que la iluminación es adecuada\n"
-            "• Formatos soportados: JPG, PNG, BMP"
-        )
+        with col1:
+            st.markdown("""
+                <div class="metric-card">
+                    <h3>💡 Recomendaciones</h3>
+                    <ul>
+                        <li>✓ Rostros claramente visibles</li>
+                        <li>✓ Buena iluminación</li>
+                        <li>✓ Sin accesorios que tapen la cara</li>
+                        <li>✓ Formatos: JPG, PNG, BMP</li>
+                    </ul>
+                </div>
+            """, unsafe_allow_html=True)
+        
+        with col2:
+            st.markdown("""
+                <div class="metric-card">
+                    <h3>📊 Qué Detectamos</h3>
+                    <ul>
+                        <li>😊 Emociones (7 tipos)</li>
+                        <li>👥 Género (Hombre/Mujer)</li>
+                        <li>🎂 Edad (aproximada)</li>
+                        <li>🎭 Filtros Snapchat</li>
+                    </ul>
+                </div>
+            """, unsafe_allow_html=True)
 
-# Footer
+# Footer mejorado
 st.divider()
 st.markdown(
     """
-    <div style="text-align: center; color: #999; font-size: 12px;">
-        Facial Recognition ML © 2026 | 
-        Powered by Streamlit | 
-        <a href="https://github.com" style="color: #667eea; text-decoration: none;">GitHub</a>
+    <div class="footer">
+        <p style="margin: 10px 0; font-size: 14px; font-weight: 600;">
+            🚀 Facial Recognition ML v2.0 © 2026
+        </p>
+        <p>
+            Powered by 
+            <a href="https://streamlit.io">Streamlit</a> | 
+            <a href="https://github.com/achury2000/facial_project">GitHub</a> | 
+            <a href="https://deepface.ai">DeepFace</a>
+        </p>
+        <p style="font-size: 11px; margin-top: 15px; color: #666;">
+            ⚡ Detección en tiempo real • 🎭 Filtros interactivos • 📊 Análisis ML
+        </p>
     </div>
     """,
     unsafe_allow_html=True
